@@ -1,0 +1,47 @@
+═══════════════════════════════════════════════════════════════════════════
+                        INSTALLATION DE FFMPEG
+═══════════════════════════════════════════════════════════════════════════
+
+Chocolatey est deja installe (v2.5.1) ✓
+
+Pour installer FFmpeg:
+
+OPTION 1: Via Chocolatey (Recommandee)
+───────────────────────────────────────────────────────────────────────────
+1. Ouvrez PowerShell EN TANT QU'ADMINISTRATEUR:
+   - Clic droit sur PowerShell
+   - Choisir "Executer en tant qu'administrateur"
+
+2. Ajoutez Chocolatey au PATH:
+   $env:Path += ";C:\ProgramData\chocolatey\bin"
+
+3. Installez FFmpeg:
+   choco install ffmpeg --yes
+
+OPTION 2: Installation manuelle (Plus simple)
+───────────────────────────────────────────────────────────────────────────
+1. Telechargez FFmpeg depuis:
+   https://www.gyan.dev/ffmpeg/builds/
+
+2. Choisissez "ffmpeg-release-essentials.zip"
+
+3. Extrayez dans C:\ffmpeg
+
+4. Ajoutez C:\ffmpeg\bin au PATH:
+   - Ouvrez "Variables d'environnement"
+   - Ajoutez C:\ffmpeg\bin a la variable PATH
+   - Redemarrez le terminal
+
+5. Verifiez:
+   ffmpeg -version
+
+═══════════════════════════════════════════════════════════════════════════
+
+IMPORTANT:
+  - FFmpeg est NECESSAIRE pour les fonctionnalites video
+  - Les images fonctionnent sans FFmpeg
+  - Vous pouvez tester l'application avec npm start maintenant
+
+═══════════════════════════════════════════════════════════════════════════
+
+

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test d'Upload de Filigrane</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2em;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 30px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="file"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .color-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="color"] {
+            width: 60px;
+            height: 45px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .result img,
+        .result video {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        .result video {
+            min-height: 300px;
+            background: #000;
+        }
+
+        .download-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #4caf50;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .download-btn:hover {
+            background: #45a049;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            font-size: 18px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Application de Filigrane</h1>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('images')">Images</button>
+            <button class="tab" onclick="switchTab('videos')">Vidéos</button>
+        </div>
+
+        <!-- Images Tab -->
+        <div id="images" class="tab-content active">
+            <div class="form-group">
+                <label for="image-input">Image source:</label>
+                <input type="file" id="image-input" accept="image/*">
+            </div>
+
+            <div class="form-group">
+                <label>Type de filigrane:</label>
+                <select id="watermark-type">
+                    <option value="text">Texte</option>
+                    <option value="image">Image</option>
+                    <option value="pattern">Pattern</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="text-watermark-group">
+                <label for="text-watermark">Texte du filigrane:</label>
+                <input type="text" id="text-watermark" placeholder="© Mon Filigrane" value="© Watermark">
+            </div>
+
+            <div class="form-group" id="image-watermark-group" style="display:none;">
+                <label for="watermark-image">Image filigrane:</label>
+                <input type="file" id="watermark-image" accept="image/*">
+            </div>
+
+            <div class="form-group">
+                <label for="position">Position:</label>
+                <select id="position">
+                    <option value="top-left">Haut-Gauche</option>
+                    <option value="top-right">Haut-Droite</option>
+                    <option value="bottom-left">Bas-Gauche</option>
+                    <option value="bottom-right" selected>Bas-Droite</option>
+                    <option value="center">Centre</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="fontSize">Taille du texte (px):</label>
+                <input type="number" id="fontSize" value="24" min="10" max="200" step="5">
+            </div>
+
+            <div class="form-group">
+                <label for="scale">Échelle (image):</label>
+                <input type="number" id="scale" value="1" min="0.1" max="5" step="0.1">
+            </div>
+
+            <div class="form-group">
+                <label for="opacity">Opacité (0-1):</label>
+                <input type="number" id="opacity" value="0.7" min="0" max="1" step="0.1">
+            </div>
+
+            <button class="btn" onclick="processImage()">Ajouter le Filigrane</button>
+        </div>
+
+        <!-- Videos Tab -->
+        <div id="videos" class="tab-content">
+            <div class="form-group">
+                <label for="video-input">Vidéo source:</label>
+                <input type="file" id="video-input" accept="video/*">
+            </div>
+
+            <div class="form-group">
+                <label>Type de filigrane:</label>
+                <select id="video-watermark-type">
+                    <option value="text">Texte</option>
+                    <option value="image">Image</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="video-text-group">
+                <label for="video-text">Texte du filigrane:</label>
+                <input type="text" id="video-text" placeholder="© Mon Filigrane" value="© Watermark">
+            </div>
+
+            <div class="form-group" id="video-image-group" style="display:none;">
+                <label for="video-watermark">Image filigrane:</label>
+                <input type="file" id="video-watermark" accept="image/*">
+            </div>
+
+            <div class="form-group">
+                <label for="video-position">Position:</label>
+                <select id="video-position">
+                    <option value="top-left">Haut-Gauche</option>
+                    <option value="top-right">Haut-Droite</option>
+                    <option value="bottom-left">Bas-Gauche</option>
+                    <option value="bottom-right" selected>Bas-Droite</option>
+                    <option value="center">Centre</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="video-fontSize">Taille du texte (px):</label>
+                <input type="number" id="video-fontSize" value="24" min="10" max="200" step="5">
+            </div>
+
+            <div class="form-group">
+                <label for="video-scale">Échelle:</label>
+                <input type="number" id="video-scale" value="0.15" min="0.01" max="1" step="0.01">
+            </div>
+
+            <button class="btn" onclick="processVideo()">Ajouter le Filigrane</button>
+        </div>
+
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        // Configuration
+        const API_URL = 'http://localhost:3000';
+        let currentTab = 'images';
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            
+            if (tab === 'images') {
+                document.querySelectorAll('.tab')[0].classList.add('active');
+                document.getElementById('images').classList.add('active');
+            } else {
+                document.querySelectorAll('.tab')[1].classList.add('active');
+                document.getElementById('videos').classList.add('active');
+            }
+        }
+
+        // Changer les champs selon le type de filigrane
+        document.getElementById('watermark-type').addEventListener('change', (e) => {
+            const type = e.target.value;
+            const textGroup = document.getElementById('text-watermark-group');
+            const imageGroup = document.getElementById('image-watermark-group');
+            
+            if (type === 'text' || type === 'pattern') {
+                textGroup.style.display = 'block';
+                imageGroup.style.display = 'none';
+            } else {
+                textGroup.style.display = 'none';
+                imageGroup.style.display = 'block';
+            }
+        });
+
+        document.getElementById('video-watermark-type').addEventListener('change', (e) => {
+            const type = e.target.value;
+            const textGroup = document.getElementById('video-text-group');
+            const imageGroup = document.getElementById('video-image-group');
+            
+            if (type === 'text') {
+                textGroup.style.display = 'block';
+                imageGroup.style.display = 'none';
+            } else {
+                textGroup.style.display = 'none';
+                imageGroup.style.display = 'block';
+            }
+        });
+
+        async function processImage() {
+            const fileInput = document.getElementById('image-input');
+            const type = document.getElementById('watermark-type').value;
+            const resultDiv = document.getElementById('result');
+
+            if (!fileInput.files[0]) {
+                alert('Veuillez sélectionner une image');
+                return;
+            }
+
+            resultDiv.innerHTML = '<div class="loading">⏳ Traitement en cours...</div>';
+            resultDiv.classList.add('show');
+
+            try {
+                const formData = new FormData();
+                formData.append('image', fileInput.files[0]);
+
+                let url = '';
+                if (type === 'text') {
+                    url = `${API_URL}/api/image/text-watermark`;
+                    formData.append('text', document.getElementById('text-watermark').value);
+                } else if (type === 'image') {
+                    const watermarkInput = document.getElementById('watermark-image');
+                    if (!watermarkInput.files[0]) {
+                        alert('Veuillez sélectionner une image filigrane');
+                        return;
+                    }
+                    url = `${API_URL}/api/image/image-watermark`;
+                    formData.append('watermark', watermarkInput.files[0]);
+                } else if (type === 'pattern') {
+                    url = `${API_URL}/api/image/pattern-watermark`;
+                    formData.append('text', document.getElementById('text-watermark').value);
+                }
+
+                formData.append('position', document.getElementById('position').value);
+                formData.append('opacity', document.getElementById('opacity').value);
+                
+                if (type === 'text') {
+                    formData.append('fontSize', document.getElementById('fontSize').value);
+                } else if (type === 'image') {
+                    formData.append('scale', document.getElementById('scale').value);
+                }
+
+                const response = await fetch(url, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    const filename = result.filename || result.outputPath.split(/[/\\]/).pop();
+                    resultDiv.innerHTML = `
+                        <h3>✅ Résultat:</h3>
+                        <img src="${API_URL}/api/download/${filename}" alt="Résultat">
+                        <br>
+                        <button onclick="downloadFile('${filename}')" class="download-btn">📥 Télécharger</button>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur: ${result.message}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Erreur: ${error.message}</div>`;
+            }
+        }
+
+        async function processVideo() {
+            const fileInput = document.getElementById('video-input');
+            const type = document.getElementById('video-watermark-type').value;
+            const resultDiv = document.getElementById('result');
+
+            if (!fileInput.files[0]) {
+                alert('Veuillez sélectionner une vidéo');
+                return;
+            }
+
+            resultDiv.innerHTML = '<div class="loading">⏳ Traitement de la vidéo en cours... Cela peut prendre plusieurs minutes.</div>';
+            resultDiv.classList.add('show');
+
+            try {
+                const formData = new FormData();
+                formData.append('video', fileInput.files[0]);
+
+                let url = '';
+                if (type === 'text') {
+                    url = `${API_URL}/api/video/text-watermark`;
+                    formData.append('text', document.getElementById('video-text').value);
+                } else {
+                    const watermarkInput = document.getElementById('video-watermark');
+                    if (!watermarkInput.files[0]) {
+                        alert('Veuillez sélectionner une image filigrane');
+                        return;
+                    }
+                    url = `${API_URL}/api/video/image-watermark`;
+                    formData.append('watermark', watermarkInput.files[0]);
+                }
+
+                formData.append('position', document.getElementById('video-position').value);
+                
+                if (type === 'text') {
+                    formData.append('fontSize', document.getElementById('video-fontSize').value);
+                } else {
+                    formData.append('scale', document.getElementById('video-scale').value);
+                }
+
+                const response = await fetch(url, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    const filename = result.filename || result.outputPath.split(/[/\\]/).pop();
+                    resultDiv.innerHTML = `
+                        <h3>✅ Résultat:</h3>
+                        <video controls preload="metadata">
+                            <source src="${API_URL}/api/download/${filename}" type="video/mp4">
+                            Votre navigateur ne supporte pas la lecture de vidéos HTML5.
+                        </video>
+                        <br>
+                        <button onclick="downloadFile('${filename}')" class="download-btn">📥 Télécharger</button>
+                    `;
+                    
+                    // Debugging
+                    const video = resultDiv.querySelector('video');
+                    if (video) {
+                        video.onerror = function(e) {
+                            console.error('Erreur vidéo:', e);
+                            alert('Erreur de chargement de la vidéo. Vérifiez les logs de la console.');
+                        };
+                    }
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Erreur: ${result.message}</div>`;
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                resultDiv.innerHTML = `<div class="error">❌ Erreur: ${error.message}</div>`;
+            }
+        }
+
+        // Fonction pour télécharger les fichiers
+        async function downloadFile(filename) {
+            try {
+                const response = await fetch(`${API_URL}/api/download/${filename}`);
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+            } catch (error) {
+                console.error('Erreur de téléchargement:', error);
+                alert('Erreur lors du téléchargement du fichier');
+            }
+        }
+    </script>
+</body>
+</html>
+

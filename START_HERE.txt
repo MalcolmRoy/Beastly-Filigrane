@@ -1,0 +1,41 @@
+═══════════════════════════════════════════════════════════════════════════
+                  APPLICATION DE FILIGRANE - PRET A UTILISER
+═══════════════════════════════════════════════════════════════════════════
+
+DEMARRAGE RAPIDE:
+───────────────────────────────────────────────────────────────────────────
+
+1. Configurer: node setup.js
+2. Demarrer: npm start
+3. Tester: npm test
+4. Interface web: Ouvrir examples/web-example.html
+
+ENDPOINTS API DISPONIBLES:
+───────────────────────────────────────────────────────────────────────────
+
+Images:
+  POST /api/image/text-watermark     - Filigrane texte
+  POST /api/image/image-watermark    - Filigrane image
+  POST /api/image/pattern-watermark  - Filigrane pattern
+
+Videos:
+  POST /api/video/image-watermark    - Filigrane image
+  POST /api/video/text-watermark     - Filigrane texte
+
+Utilitaires:
+  GET /health                        - Etat du serveur
+  GET /api/download/:filename        - Telecharger fichier
+
+DOCUMENTATION:
+───────────────────────────────────────────────────────────────────────────
+
+README.md          - Documentation complete
+QUICKSTART.md      - Guide demarrage rapide
+REFERENCE.md       - Reference API
+INSTALL_WINDOWS.md - Installation Windows
+
+Le serveur sera accessible sur: http://localhost:3000
+
+═══════════════════════════════════════════════════════════════════════════
+
+
